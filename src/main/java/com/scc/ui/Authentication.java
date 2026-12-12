@@ -60,6 +60,8 @@ public class Authentication {
 
             switch (loggedInUser.roles().toUpperCase()) {
                 case "ADMIN", "ADMINISTRATOR" -> new AccountManageMenu(userDao, scanner).display(loggedInUser);
+                case "STAFF" -> new StaffMenu(scanner).display(loggedInUser);
+                case "CUSTOMER" -> new CustomerMenu(scanner).display(loggedInUser);
                 default -> System.out.println("Account identity menu not found for role: " + loggedInUser.roles());
             }
         } else {

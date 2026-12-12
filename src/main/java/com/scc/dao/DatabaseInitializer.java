@@ -28,11 +28,37 @@ public class DatabaseInitializer {
             );
         """;
 
+        // Domain table 1: one coin wallet per user
+        String createWalletsTable = """
+            CREATE TABLE IF NOT EXISTS wallets (
+                wallet_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER UNIQUE NOT NULL,
+                balance REAL NOT NULL DEFAULT 0,
+                FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+            );
+        """;
+
+        // Domain table 2: every deposit / withdrawal / transfer
+        String createTransactionsTable = """
+            CREATE TABLE IF NOT EXISTS transactions (
+                txn_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id INTEGER NOT NULL,
+                type TEXT NOT NULL,
+                amount REAL NOT NULL,
+                status TEXT NOT NULL,
+                related_user_id INTEGER,
+                created_at TEXT NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE CASCADE
+            );
+        """;
+
         try (Connection conn = DatabaseConnection.getConnection();
              Statement stmt = conn.createStatement()) {
 
             stmt.execute(createUsersTable);
             stmt.execute(createLogsTable);
+            stmt.execute(createWalletsTable);
+            stmt.execute(createTransactionsTable);
             System.out.println("Database and tables successfully initialized.");
 
         } catch (SQLException e) {
